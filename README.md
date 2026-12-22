@@ -2,34 +2,37 @@
 
 Repositorio con el visor 3D de la ruta Villaviciosa de Odón → Cabo de Palos.
 
-## Visor 3D (listo para dominio / GitHub Pages)
+## Dominio personalizado
 
-El archivo `index.html` contiene el visor 3D completo con:
-- Terreno con elevación
-- Edificios en las principales zonas
-- Vegetación (árboles)
-- Ruta elevada
-- Marcadores de origen y destino
-- Agua cerca del destino
+El sitio está configurado para:
 
-### Activar GitHub Pages
-1. Ve a **Settings → Pages**
-2. Source: Deploy from a branch
-3. Branch: `main` / root
-4. Guarda
+**https://travel.andelmanager.es**
 
-La URL será: `https://managerdlpulpo.github.io/planificador-viajes-3d/`
+### Pasos para activarlo
 
-### Usar en tu propio dominio
-Apunta un CNAME o subdominio a `managerdlpulpo.github.io` y configura el dominio en Settings → Pages.
+1. **GitHub Pages**
+   - Ve a **Settings → Pages**
+   - Source: Deploy from a branch → `main` / root
+   - Custom domain: `travel.andelmanager.es` (debería aparecer automáticamente por el archivo CNAME)
+   - Marca **Enforce HTTPS** cuando esté disponible
 
-## Aplicación Streamlit (cálculos de peajes, combustible, etc.)
+2. **DNS en tu proveedor del dominio (Andelmanager.es)**
+   Crea este registro:
 
-Los archivos `app.py` y `requirements.txt` están incluidos para la versión interactiva de cálculos.
+   | Tipo  | Nombre / Host | Valor                          | TTL  |
+   |-------|---------------|--------------------------------|------|
+   | CNAME | travel        | managerdlpulpo.github.io       | 3600 |
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+   (En algunos paneles se escribe `travel.andelmanager.es` o solo `travel`)
+
+3. Espera la propagación DNS (puede tardar de unos minutos a unas horas).
+
+Una vez activo, el visor 3D estará disponible en **https://travel.andelmanager.es**.
+
+## Contenido
+
+- `index.html` → Visor 3D completo (terreno, edificios, vegetación, ruta)
+- `CNAME` → Dominio personalizado
+- `requirements.txt` → Para la versión Streamlit (opcional)
 
 Datos de peajes basados en tarifas 2026 de R-4 y AP-36.

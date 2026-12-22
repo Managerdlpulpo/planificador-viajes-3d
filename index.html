@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Planificador de Viajes · Ruta real</title>
+<title>Simulador de Conducción · España</title>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.122/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.122/Build/Cesium/Cesium.js"></script>
 <style>
@@ -17,7 +17,7 @@
   #start-card {
     background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(16px);
     border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
-    padding: 32px 36px; width: 100%; max-width: 500px;
+    padding: 32px 36px; width: 100%; max-width: 520px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
   }
   #start-card h1 { margin: 0 0 6px; font-size: 1.55rem; color: #fff; }
@@ -43,19 +43,20 @@
 
   #hud {
     position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-    z-index: 10; display: flex; gap: 10px; align-items: center;
+    z-index: 10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
   }
   #hud button {
     background: rgba(30, 41, 59, 0.9); color: #fff;
     border: 1px solid rgba(255,255,255,0.15);
     padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;
   }
-  #speed {
+  #speed, #limit {
     background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
     padding: 8px 14px; border-radius: 8px; font-size: 0.85rem;
     border: 1px solid rgba(255,255,255,0.1);
   }
-  #back-btn, #map-toggle {
+  #limit { color: #fbbf24; }
+  #back-btn, #map-toggle, #sv-btn {
     position: absolute; top: 16px; z-index: 20;
     background: rgba(30, 41, 59, 0.9); color: #fff;
     border: 1px solid rgba(255,255,255,0.15);
@@ -63,6 +64,7 @@
   }
   #back-btn { right: 16px; }
   #map-toggle { right: 16px; top: 58px; }
+  #sv-btn { right: 16px; top: 100px; }
   #info {
     position: absolute; top: 16px; left: 16px; z-index: 10;
     background: rgba(10, 14, 23, 0.8); backdrop-filter: blur(8px);
@@ -79,14 +81,24 @@
     border: 1px solid rgba(255,255,255,0.15);
     display: none;
   }
+  #sv-panel {
+    position: absolute; bottom: 80px; right: 16px; width: 320px; height: 220px;
+    background: #000; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2); z-index: 15; display: none;
+  }
+  #sv-panel iframe { width: 100%; height: 100%; border: 0; }
+  #sv-panel .close {
+    position: absolute; top: 6px; right: 8px; background: rgba(0,0,0,0.6);
+    color: #fff; border: 0; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+  }
 </style>
 </head>
 <body>
 
 <div id="start-screen">
   <div id="start-card">
-    <h1>🚗 Planificador de Viajes</h1>
-    <p class="subtitle">Terreno real · Edificios 3D · Nombres de lugares</p>
+    <h1>🚗 Simulador de Conducción</h1>
+    <p class="subtitle">Carreteras reales de España · Tráfico · Señales · Street View</p>
 
     <label>Origen</label>
     <input type="text" id="origen" value="Villaviciosa de Odón, Madrid">
@@ -97,12 +109,11 @@
     <label>Token de Cesium ion (gratis, recomendado)</label>
     <input type="text" id="token" placeholder="Pega aquí tu token de cesium.com/ion">
     <p class="note">
-      Sin token: solo terreno básico.<br>
-      Con token gratuito: imágenes de satélite + edificios 3D de OpenStreetMap.<br>
-      Crea cuenta en <a href="https://cesium.com/ion/signup" target="_blank" style="color:#60a5fa">cesium.com/ion</a> → Access Tokens → copia el Default Token.
+      Con token: terreno real + edificios 3D OSM + imágenes de satélite.<br>
+      Crea cuenta en <a href="https://cesium.com/ion/signup" target="_blank" style="color:#60a5fa">cesium.com/ion</a> → Access Tokens.
     </p>
 
-    <button id="start-btn" onclick="iniciarViaje()">Preparar viaje y conducir →</button>
+    <button id="start-btn" onclick="iniciarViaje()">Iniciar simulador →</button>
   </div>
 </div>
 
@@ -110,39 +121,49 @@
 
 <div id="info" style="display:none">
   <h2 id="route-title">Viaje</h2>
-  <p>Terreno real · Primera persona</p>
+  <p>Simulador · Primera persona</p>
 </div>
 
 <div id="place-label"></div>
 
 <button id="back-btn" style="display:none" onclick="volverInicio()">← Nuevo viaje</button>
 <button id="map-toggle" style="display:none" onclick="window.open(mapLink,'_blank')">🗺️ Google Maps</button>
+<button id="sv-btn" style="display:none" onclick="toggleStreetView()">📷 Street View</button>
+
+<div id="sv-panel">
+  <button class="close" onclick="toggleStreetView()">✕</button>
+  <iframe id="sv-frame" src="" allowfullscreen></iframe>
+</div>
 
 <div id="hud" style="display:none">
   <button id="playBtn" onclick="toggleDrive()">▶ Play</button>
   <button onclick="resetDrive()">↺ Reiniciar</button>
   <div id="speed">0 km/h</div>
+  <div id="limit">Límite: 120</div>
 </div>
 
 <script>
 const routeCoords = [
-  { lon: -3.903, lat: 40.357, name: "Villaviciosa de Odón" },
-  { lon: -3.75, lat: 40.15, name: "" },
-  { lon: -3.50, lat: 39.95, name: "Ocaña" },
-  { lon: -3.20, lat: 39.60, name: "" },
-  { lon: -2.80, lat: 39.20, name: "" },
-  { lon: -2.30, lat: 39.00, name: "Albacete" },
-  { lon: -1.80, lat: 38.70, name: "" },
-  { lon: -1.40, lat: 38.40, name: "" },
-  { lon: -1.10, lat: 38.10, name: "Murcia" },
-  { lon: -0.85, lat: 37.85, name: "" },
-  { lon: -0.683, lat: 37.633, name: "Cabo de Palos" }
+  { lon: -3.903, lat: 40.357, name: "Villaviciosa de Odón", limit: 50 },
+  { lon: -3.75, lat: 40.15, name: "", limit: 90 },
+  { lon: -3.50, lat: 39.95, name: "Ocaña", limit: 50 },
+  { lon: -3.20, lat: 39.60, name: "", limit: 120 },
+  { lon: -2.80, lat: 39.20, name: "", limit: 120 },
+  { lon: -2.30, lat: 39.00, name: "Albacete", limit: 50 },
+  { lon: -1.80, lat: 38.70, name: "", limit: 120 },
+  { lon: -1.40, lat: 38.40, name: "", limit: 120 },
+  { lon: -1.10, lat: 38.10, name: "Murcia", limit: 50 },
+  { lon: -0.85, lat: 37.85, name: "", limit: 90 },
+  { lon: -0.683, lat: 37.633, name: "Cabo de Palos", limit: 50 }
 ];
 
 let viewer, positions = [], progress = 0, driving = false, speed = 0;
 let mapLink = '';
 const maxSpeed = 0.0008;
 const placeLabel = document.getElementById('place-label');
+let otherCars = [];
+let currentLimit = 120;
+let svOpen = false;
 
 async function iniciarViaje() {
   const origen = document.getElementById('origen').value;
@@ -157,35 +178,26 @@ async function iniciarViaje() {
   document.getElementById('info').style.display = 'block';
   document.getElementById('back-btn').style.display = 'block';
   document.getElementById('map-toggle').style.display = 'block';
+  document.getElementById('sv-btn').style.display = 'block';
   document.getElementById('hud').style.display = 'flex';
 
-  if (token) {
-    Cesium.Ion.defaultAccessToken = token;
-  }
+  if (token) Cesium.Ion.defaultAccessToken = token;
 
   viewer = new Cesium.Viewer('cesiumContainer', {
     terrain: token ? Cesium.Terrain.fromWorldTerrain({ requestVertexNormals: true }) : undefined,
-    animation: false,
-    timeline: false,
-    baseLayerPicker: false,
-    geocoder: false,
-    homeButton: false,
-    sceneModePicker: false,
-    navigationHelpButton: false,
-    fullscreenButton: false,
-    infoBox: false,
-    selectionIndicator: false
+    animation: false, timeline: false, baseLayerPicker: false,
+    geocoder: false, homeButton: false, sceneModePicker: false,
+    navigationHelpButton: false, fullscreenButton: false,
+    infoBox: false, selectionIndicator: false
   });
 
   viewer.scene.globe.enableLighting = true;
 
   if (token) {
     try {
-      const osmBuildings = await Cesium.createOsmBuildingsAsync();
-      viewer.scene.primitives.add(osmBuildings);
-    } catch (e) {
-      console.log("No se pudieron cargar los edificios OSM", e);
-    }
+      const osm = await Cesium.createOsmBuildingsAsync();
+      viewer.scene.primitives.add(osm);
+    } catch (e) { console.log(e); }
   }
 
   positions = routeCoords.map(c => Cesium.Cartesian3.fromDegrees(c.lon, c.lat, 0));
@@ -203,33 +215,94 @@ async function iniciarViaje() {
     if (p.name) {
       viewer.entities.add({
         position: positions[i],
-        point: { 
-          pixelSize: 10, 
-          color: i === 0 ? Cesium.Color.LIME : (i === routeCoords.length - 1 ? Cesium.Color.RED : Cesium.Color.YELLOW),
-          outlineColor: Cesium.Color.WHITE, 
-          outlineWidth: 2 
-        },
+        point: { pixelSize: 10, color: i===0?Cesium.Color.LIME:(i===routeCoords.length-1?Cesium.Color.RED:Cesium.Color.YELLOW), outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
         label: {
-          text: p.name,
-          font: 'bold 15px sans-serif',
-          fillColor: Cesium.Color.WHITE,
-          outlineColor: Cesium.Color.BLACK,
-          outlineWidth: 3,
-          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          text: p.name, font: 'bold 15px sans-serif', fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM, pixelOffset: new Cesium.Cartesian2(0, -12),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        }
+      });
+    }
+    if (p.limit) {
+      viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(p.lon + 0.002, p.lat, 2),
+        billboard: {
+          image: createSignCanvas(p.limit),
+          scale: 0.6,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          pixelOffset: new Cesium.Cartesian2(0, -12),
           disableDepthTestDistance: Number.POSITIVE_INFINITY
         }
       });
     }
   });
 
-  viewer.camera.flyTo({
-    destination: Cesium.Cartesian3.fromDegrees(-2.5, 39.0, 200000),
-    duration: 2.5
+  for (let i = 0; i < 6; i++) {
+    const car = viewer.entities.add({
+      position: positions[0],
+      billboard: {
+        image: createCarCanvas(i % 3),
+        scale: 0.8,
+        verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+      }
+    });
+    otherCars.push({ entity: car, offset: Math.random() * 0.15 + 0.02, side: (i%2===0?1:-1)*0.0004 });
+  }
+
+  [0, 2, 5, 8, 10].forEach(idx => {
+    for (let k = 0; k < 3; k++) {
+      viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(routeCoords[idx].lon + (Math.random()-0.5)*0.004, routeCoords[idx].lat + (Math.random()-0.5)*0.004, 0),
+        billboard: {
+          image: createPedestrianCanvas(),
+          scale: 0.5,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+        }
+      });
+    }
   });
 
+  viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-2.5, 39.0, 200000), duration: 2.5 });
   setTimeout(() => updateCamera(), 2800);
+}
+
+function createSignCanvas(limit) {
+  const c = document.createElement('canvas');
+  c.width = 80; c.height = 80;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(40, 40, 36, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.fillStyle = '#000'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(limit, 40, 42);
+  return c.toDataURL();
+}
+
+function createCarCanvas(type) {
+  const c = document.createElement('canvas');
+  c.width = 60; c.height = 30;
+  const ctx = c.getContext('2d');
+  const colors = ['#3b82f6', '#ef4444', '#10b981'];
+  ctx.fillStyle = colors[type];
+  ctx.fillRect(5, 8, 50, 16);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(12, 4, 18, 8);
+  ctx.fillRect(32, 4, 16, 8);
+  return c.toDataURL();
+}
+
+function createPedestrianCanvas() {
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 40;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(12, 8, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(6, 14, 12, 16);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(8, 30, 3, 10);
+  ctx.fillRect(13, 30, 3, 10);
+  return c.toDataURL();
 }
 
 function updateCamera() {
@@ -244,11 +317,11 @@ function updateCamera() {
 
   const carto = Cesium.Cartographic.fromCartesian(pos);
   const height = viewer.scene.globe.getHeight(carto) || 0;
-  const eyePos = Cesium.Cartesian3.fromRadians(carto.longitude, carto.latitude, height + 8);
+  const eyePos = Cesium.Cartesian3.fromRadians(carto.longitude, carto.latitude, height + 6);
 
   const nextCarto = Cesium.Cartographic.fromCartesian(next);
   const nextHeight = viewer.scene.globe.getHeight(nextCarto) || 0;
-  const lookPos = Cesium.Cartesian3.fromRadians(nextCarto.longitude, nextCarto.latitude, nextHeight + 4);
+  const lookPos = Cesium.Cartesian3.fromRadians(nextCarto.longitude, nextCarto.latitude, nextHeight + 3);
 
   viewer.camera.setView({
     destination: eyePos,
@@ -258,21 +331,47 @@ function updateCamera() {
     }
   });
 
+  currentLimit = routeCoords[idx].limit || 120;
+  document.getElementById('limit').textContent = 'Límite: ' + currentLimit;
+
   let nearestName = "";
   let minDist = Infinity;
   routeCoords.forEach((p, i) => {
     if (!p.name) return;
     const d = Cesium.Cartesian3.distance(pos, positions[i]);
-    if (d < minDist && d < 25000) {
-      minDist = d;
-      nearestName = p.name;
-    }
+    if (d < minDist && d < 25000) { minDist = d; nearestName = p.name; }
   });
   if (nearestName) {
     placeLabel.textContent = "📍 " + nearestName;
     placeLabel.style.display = "block";
-  } else {
-    placeLabel.style.display = "none";
+  } else placeLabel.style.display = "none";
+
+  otherCars.forEach(car => {
+    const carProgress = Math.min(0.99, progress + car.offset);
+    const cIdx = Math.min(Math.floor(carProgress * (positions.length - 1)), positions.length - 2);
+    const ct = (carProgress * (positions.length - 1)) % 1;
+    const cp1 = positions[cIdx];
+    const cp2 = positions[cIdx + 1];
+    const cPos = Cesium.Cartesian3.lerp(cp1, cp2, ct, new Cesium.Cartesian3());
+    const cCarto = Cesium.Cartographic.fromCartesian(cPos);
+    const sideOffset = car.side;
+    const finalPos = Cesium.Cartesian3.fromRadians(cCarto.longitude + sideOffset, cCarto.latitude, (viewer.scene.globe.getHeight(cCarto)||0) + 1.2);
+    car.entity.position = finalPos;
+  });
+
+  if (svOpen) updateStreetView(carto.longitude * 180/Math.PI, carto.latitude * 180/Math.PI);
+}
+
+function updateStreetView(lon, lat) {
+  document.getElementById('sv-frame').src = `https://maps.google.com/maps?q=${lat},${lon}&layer=c&cbll=${lat},${lon}&cbp=12,0,0,0,0&output=svembed`;
+}
+
+function toggleStreetView() {
+  svOpen = !svOpen;
+  document.getElementById('sv-panel').style.display = svOpen ? 'block' : 'none';
+  if (svOpen && positions.length) {
+    const carto = Cesium.Cartographic.fromCartesian(positions[Math.floor(progress*(positions.length-1))]);
+    updateStreetView(carto.longitude * 180/Math.PI, carto.latitude * 180/Math.PI);
   }
 }
 
@@ -294,27 +393,24 @@ function toggleDrive() {
 }
 
 function resetDrive() {
-  progress = 0;
-  driving = false;
-  speed = 0;
+  progress = 0; driving = false; speed = 0;
   document.getElementById('playBtn').textContent = '▶ Play';
   updateCamera();
 }
 
 function volverInicio() {
-  if (viewer) {
-    viewer.destroy();
-    viewer = null;
-  }
+  if (viewer) { viewer.destroy(); viewer = null; }
   document.getElementById('cesiumContainer').classList.remove('active');
   document.getElementById('start-screen').style.display = 'flex';
   document.getElementById('info').style.display = 'none';
   document.getElementById('back-btn').style.display = 'none';
   document.getElementById('map-toggle').style.display = 'none';
+  document.getElementById('sv-btn').style.display = 'none';
   document.getElementById('hud').style.display = 'none';
+  document.getElementById('sv-panel').style.display = 'none';
   placeLabel.style.display = 'none';
-  progress = 0;
-  driving = false;
+  progress = 0; driving = false; svOpen = false;
+  otherCars = [];
 }
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Simulador de Conducción</title>
+<title>Simulador GTA Style</title>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.122/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.122/Build/Cesium/Cesium.js"></script>
 <style>
@@ -12,95 +12,92 @@
 
   #start-screen {
     position: fixed; inset: 0; z-index: 100;
-    background: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    background: linear-gradient(160deg, #111827 0%, #1f2937 60%, #111827 100%);
     display: flex; align-items: center; justify-content: center; padding: 16px;
-    overflow-y: auto;
   }
   #start-card {
-    background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.12); border-radius: 18px;
-    padding: 24px 20px; width: 100%; max-width: 420px;
+    background: rgba(17, 24, 39, 0.9); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    padding: 28px 22px; width: 100%; max-width: 400px; text-align: center;
   }
-  #start-card h1 { margin: 0 0 4px; font-size: 1.4rem; color: #fff; text-align: center; }
-  .subtitle { margin: 0 0 18px; color: #94a3b8; font-size: 0.85rem; text-align: center; }
-  label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; }
+  #start-card h1 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
+  .subtitle { margin: 0 0 20px; color: #9ca3af; font-size: 0.9rem; }
+  label { display: block; font-size: 0.8rem; color: #d1d5db; margin-bottom: 4px; text-align: left; }
   input {
-    width: 100%; padding: 12px 14px; margin-bottom: 12px;
-    background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px; color: #f1f5f9; font-size: 1rem;
+    width: 100%; padding: 12px; margin-bottom: 12px;
+    background: rgba(31, 41, 55, 0.8); border: 1px solid #374151;
+    border-radius: 10px; color: #fff; font-size: 1rem;
   }
-  .note { font-size: 0.72rem; color: #64748b; margin: -6px 0 14px; }
+  .note { font-size: 0.7rem; color: #6b7280; margin: -6px 0 16px; text-align: left; }
   #start-btn {
     width: 100%; padding: 14px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    color: white; border: none; border-radius: 14px;
-    font-size: 1.05rem; font-weight: 600;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: white; border: none; border-radius: 12px;
+    font-size: 1.1rem; font-weight: 700;
   }
 
   #cesiumContainer { position: fixed; inset: 0; display: none; }
   #cesiumContainer.active { display: block; }
 
   #controls {
-    position: absolute; bottom: 20px; left: 0; right: 0;
+    position: absolute; bottom: 16px; left: 0; right: 0;
     z-index: 20; display: none; pointer-events: none;
-    justify-content: space-between; padding: 0 16px;
+    justify-content: space-between; padding: 0 12px;
   }
   #controls.active { display: flex; }
   .ctrl-btn {
-    width: 70px; height: 70px; border-radius: 50%;
-    background: rgba(30, 41, 59, 0.85); color: #fff;
-    border: 2px solid rgba(255,255,255,0.25);
-    font-size: 1.4rem; display: flex; align-items: center; justify-content: center;
-    pointer-events: auto; user-select: none; touch-action: none;
+    width: 68px; height: 68px; border-radius: 50%;
+    background: rgba(0,0,0,0.6); color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+    font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+    pointer-events: auto; user-select: none;
   }
-  .ctrl-btn:active { background: rgba(59, 130, 246, 0.7); transform: scale(0.95); }
-  #left-group, #right-group { display: flex; gap: 12px; }
+  .ctrl-btn:active { background: rgba(245, 158, 11, 0.6); }
+  #left-group, #right-group { display: flex; gap: 10px; }
 
-  #hud-info {
+  #hud {
     position: absolute; top: 12px; left: 12px; z-index: 15;
-    background: rgba(10, 14, 23, 0.8); padding: 8px 12px; border-radius: 12px;
-    font-size: 0.8rem; display: none;
+    background: rgba(0,0,0,0.6); padding: 8px 14px; border-radius: 10px;
+    display: none; font-family: monospace;
   }
-  #speed-display { font-size: 1.1rem; font-weight: 600; color: #fff; }
-  #limit-display { color: #fbbf24; }
+  #speed { font-size: 1.3rem; font-weight: bold; color: #fff; }
+  #wanted { color: #ef4444; font-size: 0.8rem; }
 
   #back-btn, #sv-btn {
     position: absolute; top: 12px; right: 12px; z-index: 20;
-    background: rgba(30, 41, 59, 0.9); color: #fff;
+    background: rgba(0,0,0,0.6); color: #fff;
     border: 1px solid rgba(255,255,255,0.2);
-    padding: 10px 14px; border-radius: 12px; display: none;
+    padding: 8px 12px; border-radius: 10px; display: none;
   }
-  #sv-btn { top: 64px; }
+  #sv-btn { top: 58px; }
   #sv-panel {
-    position: absolute; bottom: 100px; left: 12px; right: 12px; height: 180px;
-    background: #000; border-radius: 14px; display: none; z-index: 18;
+    position: absolute; bottom: 100px; left: 10px; right: 10px; height: 160px;
+    background: #000; border-radius: 12px; display: none; z-index: 18;
   }
   #sv-panel iframe { width: 100%; height: 100%; border: 0; }
-  #sv-panel .close { position: absolute; top: 6px; right: 8px; background: rgba(0,0,0,0.7); color: #fff; border: 0; border-radius: 6px; padding: 4px 10px; }
+  #sv-panel .close { position: absolute; top: 4px; right: 6px; background: rgba(0,0,0,0.7); color: #fff; border: 0; border-radius: 6px; padding: 4px 10px; }
 </style>
 </head>
 <body>
 
 <div id="start-screen">
   <div id="start-card">
-    <h1>🚗 Simulador</h1>
-    <p class="subtitle">Conduce tú mismo por carreteras de España</p>
+    <h1>GTA España</h1>
+    <p class="subtitle">Conduce libremente · Tercera persona</p>
     <label>Origen</label>
-    <input type="text" id="origen" value="Villaviciosa de Odón, Madrid">
-    <label>Destino</label>
-    <input type="text" id="destino" value="Cabo de Palos, Murcia">
-    <label>Token Cesium (opcional)</label>
+    <input type="text" id="origen" value="Madrid, España">
+    <label>Token Cesium (recomendado)</label>
     <input type="text" id="token" placeholder="cesium.com/ion">
-    <p class="note">Con token: edificios 3D reales.</p>
-    <button id="start-btn" onclick="iniciarViaje()">Conducir →</button>
+    <p class="note">Con token verás edificios reales de OpenStreetMap.</p>
+    <button id="start-btn" onclick="iniciarViaje()">Jugar →</button>
   </div>
 </div>
 
 <div id="cesiumContainer"></div>
 
-<div id="hud-info">
-  <div id="speed-display">0 km/h</div>
-  <div id="limit-display">Límite: 120</div>
+<div id="hud">
+  <div id="speed">0 km/h</div>
+  <div id="wanted">Sin estrellas</div>
 </div>
 
 <button id="back-btn" onclick="volverInicio()">←</button>
@@ -123,32 +120,21 @@
 </div>
 
 <script>
-const routeCoords = [
-  { lon: -3.903, lat: 40.357, name: "Villaviciosa", limit: 50 },
-  { lon: -3.50, lat: 39.95, name: "Ocaña", limit: 50 },
-  { lon: -2.30, lat: 39.00, name: "Albacete", limit: 50 },
-  { lon: -1.10, lat: 38.10, name: "Murcia", limit: 50 },
-  { lon: -0.683, lat: 37.633, name: "Cabo de Palos", limit: 50 }
-];
-
 let viewer, playerPos, playerHeading = 0, playerSpeed = 0;
 let keys = { left: false, right: false, accel: false, brake: false };
-let mapLink = '', svOpen = false;
-const maxSpeed = 0.00045;
-const accelRate = 0.000012;
-const brakeRate = 0.00002;
-const steerRate = 0.012;
+let svOpen = false;
+const maxSpeed = 0.0006;
+const accelRate = 0.000015;
+const brakeRate = 0.000025;
+const steerRate = 0.018;
+let carEntity;
 
 async function iniciarViaje() {
-  const origen = document.getElementById('origen').value;
-  const destino = document.getElementById('destino').value;
   const token = document.getElementById('token').value.trim();
-
-  mapLink = `https://www.google.com/maps/dir/${encodeURIComponent(origen)}/${encodeURIComponent(destino)}`;
 
   document.getElementById('start-screen').style.display = 'none';
   document.getElementById('cesiumContainer').classList.add('active');
-  document.getElementById('hud-info').style.display = 'block';
+  document.getElementById('hud').style.display = 'block';
   document.getElementById('back-btn').style.display = 'block';
   document.getElementById('sv-btn').style.display = 'block';
   document.getElementById('controls').classList.add('active');
@@ -168,36 +154,35 @@ async function iniciarViaje() {
     try { viewer.scene.primitives.add(await Cesium.createOsmBuildingsAsync()); } catch(e) {}
   }
 
-  playerPos = Cesium.Cartesian3.fromDegrees(-3.903, 40.357, 0);
+  playerPos = Cesium.Cartesian3.fromDegrees(-3.7038, 40.4168, 0);
   playerHeading = 0;
 
-  const positions = routeCoords.map(c => Cesium.Cartesian3.fromDegrees(c.lon, c.lat, 0));
-  viewer.entities.add({
-    polyline: { positions, width: 4, material: Cesium.Color.DODGERBLUE.withAlpha(0.7), clampToGround: true }
-  });
-
-  routeCoords.forEach(p => {
-    if (p.limit) {
-      viewer.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(p.lon + 0.001, p.lat, 1.5),
-        billboard: { image: createSign(p.limit), scale: 0.45, verticalOrigin: Cesium.VerticalOrigin.BOTTOM, disableDepthTestDistance: Infinity }
-      });
+  carEntity = viewer.entities.add({
+    position: playerPos,
+    billboard: {
+      image: createCarBillboard(),
+      scale: 1.2,
+      verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+      rotation: new Cesium.CallbackProperty(() => -playerHeading, false)
     }
   });
 
-  viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-3.903, 40.357, 800), duration: 1.5 });
-  setTimeout(updateCamera, 1600);
+  viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-3.7038, 40.4168, 600), duration: 1.2 });
+  setTimeout(updateCamera, 1400);
 }
 
-function createSign(limit) {
+function createCarBillboard() {
   const c = document.createElement('canvas');
-  c.width = 60; c.height = 60;
+  c.width = 80; c.height = 40;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(30, 30, 26, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.fillStyle = '#000'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(limit, 30, 32);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(8, 10, 64, 20);
+  ctx.fillStyle = '#1f2937';
+  ctx.fillRect(16, 6, 20, 10);
+  ctx.fillRect(44, 6, 20, 10);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(6, 14, 4, 6);
+  ctx.fillRect(70, 14, 4, 6);
   return c.toDataURL();
 }
 
@@ -205,20 +190,26 @@ function updateCamera() {
   if (!viewer || !playerPos) return;
   const carto = Cesium.Cartographic.fromCartesian(playerPos);
   const height = viewer.scene.globe.getHeight(carto) || 0;
-  const eye = Cesium.Cartesian3.fromRadians(carto.longitude, carto.latitude, height + 2.2);
 
-  const lookDist = 0.00008;
-  const lookLon = carto.longitude + Math.sin(playerHeading) * lookDist;
-  const lookLat = carto.latitude + Math.cos(playerHeading) * lookDist;
-  const look = Cesium.Cartesian3.fromRadians(lookLon, lookLat, height + 1.5);
+  const camDist = 0.00018;
+  const camHeight = 12;
+  const camLon = carto.longitude - Math.sin(playerHeading) * camDist;
+  const camLat = carto.latitude - Math.cos(playerHeading) * camDist;
+  const camPos = Cesium.Cartesian3.fromRadians(camLon, camLat, height + camHeight);
+
+  const lookLon = carto.longitude + Math.sin(playerHeading) * 0.00004;
+  const lookLat = carto.latitude + Math.cos(playerHeading) * 0.00004;
+  const lookPos = Cesium.Cartesian3.fromRadians(lookLon, lookLat, height + 2);
 
   viewer.camera.setView({
-    destination: eye,
+    destination: camPos,
     orientation: {
-      direction: Cesium.Cartesian3.subtract(look, eye, new Cesium.Cartesian3()),
+      direction: Cesium.Cartesian3.subtract(lookPos, camPos, new Cesium.Cartesian3()),
       up: Cesium.Cartesian3.UNIT_Z
     }
   });
+
+  carEntity.position = Cesium.Cartesian3.fromRadians(carto.longitude, carto.latitude, height + 0.8);
 }
 
 function gameLoop() {
@@ -226,31 +217,32 @@ function gameLoop() {
   if (!viewer || !playerPos) return;
 
   if (keys.accel) playerSpeed = Math.min(playerSpeed + accelRate, maxSpeed);
-  if (keys.brake) playerSpeed = Math.max(playerSpeed - brakeRate, 0);
-  if (!keys.accel && !keys.brake) playerSpeed *= 0.985;
+  if (keys.brake) playerSpeed = Math.max(playerSpeed - brakeRate, -0.00015);
+  if (!keys.accel && !keys.brake) playerSpeed *= 0.98;
 
-  if (keys.left) playerHeading -= steerRate * (playerSpeed > 0.00005 ? 1 : 0.3);
-  if (keys.right) playerHeading += steerRate * (playerSpeed > 0.00005 ? 1 : 0.3);
+  const speedFactor = Math.abs(playerSpeed) > 0.00003 ? 1 : 0.4;
+  if (keys.left) playerHeading -= steerRate * speedFactor;
+  if (keys.right) playerHeading += steerRate * speedFactor;
 
-  if (playerSpeed > 0.000001) {
+  if (Math.abs(playerSpeed) > 0.000001) {
     const carto = Cesium.Cartographic.fromCartesian(playerPos);
     const newLon = carto.longitude + Math.sin(playerHeading) * playerSpeed;
     const newLat = carto.latitude + Math.cos(playerHeading) * playerSpeed;
-    const newHeight = viewer.scene.globe.getHeight(Cesium.Cartographic.fromRadians(newLon, newLat)) || 0;
-    playerPos = Cesium.Cartesian3.fromRadians(newLon, newLat, newHeight + 0.5);
+    const newH = viewer.scene.globe.getHeight(Cesium.Cartographic.fromRadians(newLon, newLat)) || 0;
+    playerPos = Cesium.Cartesian3.fromRadians(newLon, newLat, newH + 0.3);
   }
 
   updateCamera();
 
-  const kmh = Math.round(playerSpeed * 220000);
-  document.getElementById('speed-display').textContent = kmh + ' km/h';
+  const kmh = Math.round(Math.abs(playerSpeed) * 200000);
+  document.getElementById('speed').textContent = kmh + ' km/h';
 }
 gameLoop();
 
 function bindBtn(id, key) {
   const btn = document.getElementById(id);
-  const down = (e) => { e.preventDefault(); keys[key] = true; };
-  const up = (e) => { e.preventDefault(); keys[key] = false; };
+  const down = e => { e.preventDefault(); keys[key] = true; };
+  const up = e => { e.preventDefault(); keys[key] = false; };
   btn.addEventListener('touchstart', down);
   btn.addEventListener('touchend', up);
   btn.addEventListener('touchcancel', up);
@@ -291,7 +283,7 @@ function volverInicio() {
   if (viewer) { viewer.destroy(); viewer = null; }
   document.getElementById('cesiumContainer').classList.remove('active');
   document.getElementById('start-screen').style.display = 'flex';
-  document.getElementById('hud-info').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
   document.getElementById('back-btn').style.display = 'none';
   document.getElementById('sv-btn').style.display = 'none';
   document.getElementById('controls').classList.remove('active');

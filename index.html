@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>English Tutor</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --user: #3b82f6;
+    --bot: #334155;
+    --accent: #10b981;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: #e2e8f0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 14px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  header button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #94a3b8;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.45;
+    font-size: 0.95rem;
+    word-wrap: break-word;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--user);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--bot);
+    border-bottom-left-radius: 4px;
+  }
+  .msg .correction {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: rgba(16,185,129,0.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #a7f3d0;
+  }
+  #input-area {
+    padding: 12px 16px 20px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  #input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    color: white;
+    font-size: 1rem;
+  }
+  #input:focus { outline: none; border-color: var(--user); }
+  #send {
+    background: var(--user);
+    color: white;
+    border: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  #stats {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    padding: 4px 16px;
+    background: #0f172a;
+  }
+  .topic-btn {
+    background: rgba(59,130,246,0.2);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: #93c5fd;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    margin: 4px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇬🇧 English Tutor</h1>
+  <button onclick="clearHistory()">Reiniciar</button>
+</header>
+
+<div id="stats"></div>
+
+<div id="chat"></div>
+
+<div id="input-area">
+  <input id="input" type="text" placeholder="Escribe en inglés o español..." autocomplete="off">
+  <button id="send">➤</button>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const statsEl = document.getElementById('stats');
+
+let memory = JSON.parse(localStorage.getItem('englishTutor')) || {
+  messages: 0,
+  corrections: 0,
+  words: [],
+  topics: [],
+  level: 'beginner'
+};
+
+const commonMistakes = [
+  { wrong: /\b(yo|i)\s+(soy|am)\s+/gi, tip: "En inglés normalmente decimos 'I am' al principio." },
+  { wrong: /\b(el|la|los|las)\s+/gi, tip: "En inglés no usamos artículos como 'el/la' de la misma forma." },
+  { wrong: /\b(muy)\s+much/gi, tip: "'Very much' o 'a lot' suena más natural." },
+  { wrong: /\b(hacer)\s+/gi, tip: "Para 'hacer' usa 'do' o 'make' según el contexto." },
+  { wrong: /\b(tener)\s+/gi, tip: "Para 'tener' normalmente usamos 'have'." },
+  { wrong: /\b(quiero)\s+/gi, tip: "'I want' es la forma correcta." },
+  { wrong: /\b(puedo)\s+/gi, tip: "'I can' o 'Can I...?'" },
+  { wrong: /\b(es)\s+muy/gi, tip: "Prueba con 'is very' o 'it's really'." }
+];
+
+const responses = {
+  greeting: [
+    "Hello! How are you today? Let's practice English.",
+    "Hi there! Ready to learn some English?",
+    "Good to see you! What do you want to talk about?"
+  ],
+  general: [
+    "That's interesting! Can you tell me more?",
+    "Nice! Try to say that in a full sentence.",
+    "Good effort! Let's continue.",
+    "I understand. What else would you like to practice?"
+  ],
+  correction: [
+    "Almost! A better way to say it is: ",
+    "Good try. Native speakers would say: ",
+    "Close! Try this instead: "
+  ]
+};
+
+function updateStats() {
+  statsEl.textContent = `Mensajes: ${memory.messages} · Correcciones: ${memory.corrections} · Palabras nuevas: ${memory.words.length}`;
+}
+
+function addMessage(text, isUser, correction = null) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'user' : 'bot');
+  div.innerHTML = text;
+  if (correction) {
+    div.innerHTML += `<div class="correction">💡 ${correction}</div>`;
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function analyzeAndCorrect(text) {
+  let tips = [];
+  commonMistakes.forEach(m => {
+    if (m.wrong.test(text)) {
+      tips.push(m.tip);
+      memory.corrections++;
+    }
+  });
+  const spanishWords = text.match(/\b(hola|gracias|por favor|buenos días|cómo estás|quiero|puedo|tengo|es|está)\b/gi);
+  if (spanishWords) {
+    tips.push("Intenta decirlo en inglés. Por ejemplo: 'Hello', 'Thank you', 'Please', 'How are you?'");
+    memory.corrections++;
+  }
+  return tips.length ? tips[0] : null;
+}
+
+function getBotResponse(userText) {
+  const lower = userText.toLowerCase();
+  if (lower.includes('hello') || lower.includes('hi') || lower.includes('hola')) {
+    return responses.greeting[Math.floor(Math.random() * responses.greeting.length)];
+  }
+  if (lower.includes('how are you')) {
+    return "I'm great, thanks for asking! How about you?";
+  }
+  if (lower.includes('thank') || lower.includes('gracias')) {
+    return "You're welcome! Keep practicing.";
+  }
+  return responses.general[Math.floor(Math.random() * responses.general.length)];
+}
+
+function processMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  addMessage(text, true);
+  memory.messages++;
+
+  const tip = analyzeAndCorrect(text);
+  const words = text.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+  words.forEach(w => {
+    if (!memory.words.includes(w) && !['that','this','with','have','what','your','from'].includes(w)) {
+      memory.words.push(w);
+      if (memory.words.length > 50) memory.words.shift();
+    }
+  });
+
+  setTimeout(() => {
+    let reply = getBotResponse(text);
+    if (tip) {
+      reply += "\n\n" + responses.correction[Math.floor(Math.random() * responses.correction.length)] + "try rephrasing it.";
+    }
+    addMessage(reply.replace(/\n/g, '<br>'), false, tip);
+    localStorage.setItem('englishTutor', JSON.stringify(memory));
+    updateStats();
+  }, 600);
+}
+
+sendBtn.addEventListener('click', processMessage);
+input.addEventListener('keypress', e => { if (e.key === 'Enter') processMessage(); });
+
+function clearHistory() {
+  if (confirm('¿Reiniciar todo el progreso?')) {
+    memory = { messages: 0, corrections: 0, words: [], topics: [], level: 'beginner' };
+    localStorage.removeItem('englishTutor');
+    chat.innerHTML = '';
+    updateStats();
+    addMessage("Progress reset. Let's start fresh! Hello, how are you?", false);
+  }
+}
+
+updateStats();
+if (memory.messages === 0) {
+  addMessage("Hello! I'm your English tutor. Write in English or Spanish and I'll help you practice.<br><br>Try saying: <b>Hello, how are you?</b>", false);
+} else {
+  addMessage("Welcome back! You've sent " + memory.messages + " messages so far. Keep going!", false);
+}
+
+setTimeout(() => {
+  const topics = document.createElement('div');
+  topics.innerHTML = `
+    <div style="text-align:center; margin:8px 0;">
+      <span class="topic-btn" onclick="input.value='I want to practice daily conversation'; processMessage()">Daily conversation</span>
+      <span class="topic-btn" onclick="input.value='How do I say this in English?'; processMessage()">Ask for translation</span>
+      <span class="topic-btn" onclick="input.value='Correct my sentence: Yo soy muy cansado'; processMessage()">Get correction</span>
+    </div>
+  `;
+  chat.appendChild(topics);
+}, 800);
+</script>
+</body>
+</html>

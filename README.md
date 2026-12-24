@@ -1,14 +1,10 @@
-# MultiView
+# English Tutor
 
-App web para generar distintas vistas (detalle, contrapicado, cenital, etc.) a partir de una sola imagen.
+App de conversación para practicar inglés.
 
-Todo el procesamiento se hace en el navegador (Canvas).
+- Recuerda tus mensajes y progreso (localStorage).
+- Detecta errores comunes y da consejos.
+- Guarda palabras nuevas.
+- Interfaz de chat optimizada para móvil.
 
-## Uso
-
-1. Abre el sitio.
-2. Sube una foto.
-3. Pulsa **Generar vistas**.
-4. Descarga las que te gusten.
-
-Funciona mejor en móvil y escritorio.
+Todo funciona en el navegador, sin servidor.

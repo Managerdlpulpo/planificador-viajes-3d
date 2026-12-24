@@ -2,86 +2,149 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>English Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalkLingo - English Tutor</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --user: #3b82f6;
-    --bot: #334155;
-    --accent: #10b981;
-    --border: rgba(255,255,255,0.1);
+    --bg: #0b1220;
+    --panel: #151e2e;
+    --card: #1c2738;
+    --border: rgba(255,255,255,0.08);
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: #e2e8f0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    color: var(--text);
+    min-height: 100vh;
   }
   header {
-    padding: 14px 16px;
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(15,23,42,0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
-  header h1 { margin: 0; font-size: 1.2rem; }
-  header button {
-    background: transparent;
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .logo span { color: var(--accent2); }
+  nav { display: flex; gap: 24px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+  nav a:hover { color: white; }
+  .cta {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hero {
+    text-align: center;
+    padding: 36px 20px 16px;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff, #a5b4fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p { color: var(--muted); margin-top: 6px; }
+
+  .main {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+
+  .panel {
+    background: rgba(21,30,46,0.85);
     border: 1px solid var(--border);
-    color: #94a3b8;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(8px);
   }
+  .tutor-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f472b6, #fb7185);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+  .tutor-header h3 { font-size: 1rem; }
+  .tutor-header small { color: var(--muted); font-size: 0.75rem; }
+
   #chat {
-    flex: 1;
+    height: 380px;
     overflow-y: auto;
-    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    padding-right: 4px;
+    margin-bottom: 14px;
   }
   .msg {
-    max-width: 85%;
-    padding: 12px 16px;
-    border-radius: 18px;
-    line-height: 1.45;
-    font-size: 0.95rem;
-    word-wrap: break-word;
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.4;
   }
   .msg.user {
     align-self: flex-end;
-    background: var(--user);
+    background: var(--accent);
     color: white;
-    border-bottom-right-radius: 4px;
   }
   .msg.bot {
     align-self: flex-start;
-    background: var(--bot);
-    border-bottom-left-radius: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
   }
   .msg .correction {
-    margin-top: 8px;
-    padding: 8px 10px;
-    background: rgba(16,185,129,0.15);
-    border-left: 3px solid var(--accent);
-    border-radius: 6px;
-    font-size: 0.85rem;
-    color: #a7f3d0;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: #6ee7b7;
+    border-left: 3px solid var(--green);
+    padding-left: 8px;
   }
-  #input-area {
-    padding: 12px 16px 20px;
-    background: var(--card);
-    border-top: 1px solid var(--border);
+
+  .input-row {
     display: flex;
     gap: 8px;
+    align-items: center;
   }
   #input {
     flex: 1;
@@ -90,51 +153,176 @@
     border: 1px solid var(--border);
     background: #0f172a;
     color: white;
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
-  #input:focus { outline: none; border-color: var(--user); }
-  #send {
-    background: var(--user);
-    color: white;
-    border: none;
-    width: 48px;
-    height: 48px;
+  #input:focus { outline: none; border-color: var(--accent); }
+  .mic {
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
-    font-size: 1.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    color: white;
+    font-size: 1.3rem;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  #stats {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    padding: 4px 16px;
-    background: #0f172a;
-  }
-  .topic-btn {
-    background: rgba(59,130,246,0.2);
-    border: 1px solid rgba(59,130,246,0.4);
-    color: #93c5fd;
-    padding: 6px 12px;
-    border-radius: 16px;
+  .bottom-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
     font-size: 0.8rem;
-    margin: 4px;
-    cursor: pointer;
   }
+  .score { color: var(--green); font-weight: 600; }
+  .modes button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-left: 6px;
+    font-size: 0.75rem;
+  }
+
+  .side-card {
+    background: rgba(28,39,56,0.7);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .side-card h4 { font-size: 0.95rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .vocab {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .vocab span {
+    background: #0f172a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 8px;
+    background: #1e293b;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar div {
+    height: 100%;
+    background: linear-gradient(90deg, #06b6d4, #f59e0b);
+    width: 35%;
+  }
+  .topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .topic {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .topic:hover { border-color: var(--accent); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🇬🇧 English Tutor</h1>
-  <button onclick="clearHistory()">Reiniciar</button>
+  <div class="logo">💬 <span>TalkLingo</span> AI</div>
+  <nav>
+    <a href="#">Aprender</a>
+    <a href="#">Práctica</a>
+    <a href="#">Tu Progreso</a>
+    <a href="#">Precios</a>
+  </nav>
+  <button class="cta">Empezar Gratis</button>
 </header>
 
-<div id="stats"></div>
+<div class="hero">
+  <h1>Habla inglés con tu ordenador</h1>
+  <p>Conversa en tiempo real. Aprende hablando sin miedo</p>
+</div>
 
-<div id="chat"></div>
+<div class="main">
+  <div class="panel">
+    <div class="tutor-header">
+      <div class="avatar">👩</div>
+      <div>
+        <h3>Ava - Tu Tutora de Inglés</h3>
+        <small>Expresiva, amable y lista para ayudarte</small>
+      </div>
+    </div>
 
-<div id="input-area">
-  <input id="input" type="text" placeholder="Escribe en inglés o español..." autocomplete="off">
-  <button id="send">➤</button>
+    <div id="chat"></div>
+
+    <div class="input-row">
+      <input id="input" type="text" placeholder="Escribe tu mensaje en inglés o español...">
+      <button class="mic" id="send">➤</button>
+    </div>
+
+    <div class="bottom-actions">
+      <div class="score" id="score">94% - ¡Excelente!</div>
+      <div class="modes">
+        <button>Voz</button>
+        <button>Texto</button>
+        <button>Traducción</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="side-card">
+      <h4>☕ Reto Diario</h4>
+      <div>Conversación de café (Level B1)</div>
+    </div>
+
+    <div class="side-card">
+      <h4>Vocabulario clave de hoy</h4>
+      <div class="vocab" id="vocab">
+        <span>hiking 🔊</span>
+        <span>scenery 🔊</span>
+        <span>breathtaking 🔊</span>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h4>Tu Progreso Semanal <span style="margin-left:auto;font-size:0.75rem;color:#f59e0b">🔥 14 días</span></h4>
+      <div class="progress-bar"><div></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted)">
+        <span>Intermedio - B1</span>
+        <span id="stats">0 mensajes</span>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h4>Temas recomendados</h4>
+      <div class="topics">
+        <div class="topic" onclick="quick('I want to practice ordering food in a restaurant')">
+          <div style="height:50px;background:#1e293b;border-radius:6px;margin-bottom:6px"></div>
+          En un restaurante
+        </div>
+        <div class="topic" onclick="quick('Help me practice a job interview in English')">
+          <div style="height:50px;background:#1e293b;border-radius:6px;margin-bottom:6px"></div>
+          Entrevista de trabajo
+        </div>
+        <div class="topic" onclick="quick('I want to practice talking about traveling abroad')">
+          <div style="height:50px;background:#1e293b;border-radius:6px;margin-bottom:6px"></div>
+          Viajar al extranjero
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -142,149 +330,104 @@ const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
 const statsEl = document.getElementById('stats');
+const scoreEl = document.getElementById('score');
+const vocabEl = document.getElementById('vocab');
 
 let memory = JSON.parse(localStorage.getItem('englishTutor')) || {
   messages: 0,
   corrections: 0,
-  words: [],
-  topics: [],
-  level: 'beginner'
+  words: ['hiking', 'scenery', 'breathtaking']
 };
 
 const commonMistakes = [
-  { wrong: /\b(yo|i)\s+(soy|am)\s+/gi, tip: "En inglés normalmente decimos 'I am' al principio." },
-  { wrong: /\b(el|la|los|las)\s+/gi, tip: "En inglés no usamos artículos como 'el/la' de la misma forma." },
-  { wrong: /\b(muy)\s+much/gi, tip: "'Very much' o 'a lot' suena más natural." },
-  { wrong: /\b(hacer)\s+/gi, tip: "Para 'hacer' usa 'do' o 'make' según el contexto." },
-  { wrong: /\b(tener)\s+/gi, tip: "Para 'tener' normalmente usamos 'have'." },
-  { wrong: /\b(quiero)\s+/gi, tip: "'I want' es la forma correcta." },
-  { wrong: /\b(puedo)\s+/gi, tip: "'I can' o 'Can I...?'" },
-  { wrong: /\b(es)\s+muy/gi, tip: "Prueba con 'is very' o 'it's really'." }
+  { wrong: /\b(yo|i)\s+(soy|am)\s+/gi, tip: "Try starting with 'I am...' " },
+  { wrong: /\b(el|la|los|las)\s+/gi, tip: "English doesn't use articles the same way." },
+  { wrong: /\b(quiero)\s+/gi, tip: "Use 'I want' or 'I'd like'." },
+  { wrong: /\b(puedo)\s+/gi, tip: "'I can' or 'Can I...?'" },
+  { wrong: /\b(tengo)\s+/gi, tip: "Use 'I have'." },
+  { wrong: /\b(es)\s+muy/gi, tip: "Try 'is very' or 'it's really'." }
 ];
 
-const responses = {
-  greeting: [
-    "Hello! How are you today? Let's practice English.",
-    "Hi there! Ready to learn some English?",
-    "Good to see you! What do you want to talk about?"
-  ],
-  general: [
-    "That's interesting! Can you tell me more?",
-    "Nice! Try to say that in a full sentence.",
-    "Good effort! Let's continue.",
-    "I understand. What else would you like to practice?"
-  ],
-  correction: [
-    "Almost! A better way to say it is: ",
-    "Good try. Native speakers would say: ",
-    "Close! Try this instead: "
-  ]
-};
-
-function updateStats() {
-  statsEl.textContent = `Mensajes: ${memory.messages} · Correcciones: ${memory.corrections} · Palabras nuevas: ${memory.words.length}`;
+function updateUI() {
+  statsEl.textContent = memory.messages + ' mensajes';
+  const score = Math.max(70, 100 - memory.corrections * 2);
+  scoreEl.textContent = score + '% - ' + (score > 90 ? '¡Excelente!' : score > 80 ? '¡Muy bien!' : 'Sigue practicando');
+  if (memory.words.length) {
+    vocabEl.innerHTML = memory.words.slice(-6).map(w => `<span>${w} 🔊</span>`).join('');
+  }
 }
 
 function addMessage(text, isUser, correction = null) {
   const div = document.createElement('div');
   div.className = 'msg ' + (isUser ? 'user' : 'bot');
   div.innerHTML = text;
-  if (correction) {
-    div.innerHTML += `<div class="correction">💡 ${correction}</div>`;
-  }
+  if (correction) div.innerHTML += `<div class="correction">💡 ${correction}</div>`;
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
 
-function analyzeAndCorrect(text) {
-  let tips = [];
-  commonMistakes.forEach(m => {
+function analyze(text) {
+  for (const m of commonMistakes) {
     if (m.wrong.test(text)) {
-      tips.push(m.tip);
       memory.corrections++;
+      return m.tip;
     }
-  });
-  const spanishWords = text.match(/\b(hola|gracias|por favor|buenos días|cómo estás|quiero|puedo|tengo|es|está)\b/gi);
-  if (spanishWords) {
-    tips.push("Intenta decirlo en inglés. Por ejemplo: 'Hello', 'Thank you', 'Please', 'How are you?'");
+  }
+  if (/\b(hola|gracias|por favor|cómo estás)\b/i.test(text)) {
     memory.corrections++;
+    return "Try saying it in English: Hello, Thank you, Please, How are you?";
   }
-  return tips.length ? tips[0] : null;
+  return null;
 }
 
-function getBotResponse(userText) {
-  const lower = userText.toLowerCase();
-  if (lower.includes('hello') || lower.includes('hi') || lower.includes('hola')) {
-    return responses.greeting[Math.floor(Math.random() * responses.greeting.length)];
-  }
-  if (lower.includes('how are you')) {
-    return "I'm great, thanks for asking! How about you?";
-  }
-  if (lower.includes('thank') || lower.includes('gracias')) {
-    return "You're welcome! Keep practicing.";
-  }
-  return responses.general[Math.floor(Math.random() * responses.general.length)];
+function getReply(text) {
+  const l = text.toLowerCase();
+  if (l.includes('hello') || l.includes('hi') || l.includes('hola')) return "Good morning! How was your weekend? Let's practice speaking about your hobbies today!";
+  if (l.includes('how are you')) return "I'm doing great, thank you! How about you?";
+  if (l.includes('thank')) return "You're welcome! Keep it up.";
+  if (l.includes('restaurant') || l.includes('food')) return "Great choice! Imagine you're ordering coffee. What would you say?";
+  if (l.includes('interview') || l.includes('job')) return "Excellent. Tell me about yourself in English.";
+  if (l.includes('travel') || l.includes('viajar')) return "Perfect topic! Where would you like to travel and why?";
+  return "That's interesting! Can you tell me more about it?";
 }
 
-function processMessage() {
+function process() {
   const text = input.value.trim();
   if (!text) return;
   input.value = '';
-
   addMessage(text, true);
   memory.messages++;
 
-  const tip = analyzeAndCorrect(text);
-  const words = text.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+  const tip = analyze(text);
+  const words = text.toLowerCase().match(/\b[a-z]{5,}\b/g) || [];
   words.forEach(w => {
-    if (!memory.words.includes(w) && !['that','this','with','have','what','your','from'].includes(w)) {
-      memory.words.push(w);
-      if (memory.words.length > 50) memory.words.shift();
-    }
+    if (!memory.words.includes(w)) memory.words.push(w);
   });
+  if (memory.words.length > 12) memory.words = memory.words.slice(-12);
 
   setTimeout(() => {
-    let reply = getBotResponse(text);
-    if (tip) {
-      reply += "\n\n" + responses.correction[Math.floor(Math.random() * responses.correction.length)] + "try rephrasing it.";
-    }
-    addMessage(reply.replace(/\n/g, '<br>'), false, tip);
+    let reply = getReply(text);
+    if (tip) reply += " You can also say it more naturally.";
+    addMessage(reply, false, tip);
     localStorage.setItem('englishTutor', JSON.stringify(memory));
-    updateStats();
-  }, 600);
+    updateUI();
+  }, 500);
 }
 
-sendBtn.addEventListener('click', processMessage);
-input.addEventListener('keypress', e => { if (e.key === 'Enter') processMessage(); });
+sendBtn.onclick = process;
+input.onkeypress = e => { if (e.key === 'Enter') process(); };
 
-function clearHistory() {
-  if (confirm('¿Reiniciar todo el progreso?')) {
-    memory = { messages: 0, corrections: 0, words: [], topics: [], level: 'beginner' };
-    localStorage.removeItem('englishTutor');
-    chat.innerHTML = '';
-    updateStats();
-    addMessage("Progress reset. Let's start fresh! Hello, how are you?", false);
-  }
+function quick(text) {
+  input.value = text;
+  process();
 }
 
-updateStats();
+updateUI();
 if (memory.messages === 0) {
-  addMessage("Hello! I'm your English tutor. Write in English or Spanish and I'll help you practice.<br><br>Try saying: <b>Hello, how are you?</b>", false);
+  addMessage("Good morning! How was your weekend? Let's practice speaking about your hobbies today!", false);
 } else {
-  addMessage("Welcome back! You've sent " + memory.messages + " messages so far. Keep going!", false);
+  addMessage("Welcome back! Ready to continue practicing?", false);
 }
-
-setTimeout(() => {
-  const topics = document.createElement('div');
-  topics.innerHTML = `
-    <div style="text-align:center; margin:8px 0;">
-      <span class="topic-btn" onclick="input.value='I want to practice daily conversation'; processMessage()">Daily conversation</span>
-      <span class="topic-btn" onclick="input.value='How do I say this in English?'; processMessage()">Ask for translation</span>
-      <span class="topic-btn" onclick="input.value='Correct my sentence: Yo soy muy cansado'; processMessage()">Get correction</span>
-    </div>
-  `;
-  chat.appendChild(topics);
-}, 800);
 </script>
 </body>
 </html>

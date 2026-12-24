@@ -6,94 +6,60 @@
 <title>TalkLingo - English Tutor</title>
 <style>
   :root {
-    --bg: #0b1220;
-    --panel: #151e2e;
-    --card: #1c2738;
-    --border: rgba(255,255,255,0.08);
-    --accent: #3b82f6;
-    --accent2: #06b6d4;
-    --green: #10b981;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
+    --bg: #0b1220; --panel: #151e2e; --card: #1c2738; --border: rgba(255,255,255,0.08);
+    --accent: #3b82f6; --accent2: #06b6d4; --green: #10b981; --orange: #f59e0b;
+    --text: #e2e8f0; --muted: #94a3b8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 28px; background: rgba(15,23,42,0.8); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
-  }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-  .logo span { color: var(--accent2); }
-  nav { display: flex; gap: 24px; }
-  nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
-  .cta { background: linear-gradient(135deg, #ef4444, #f97316); color: white; border: none; padding: 8px 18px; border-radius: 20px; font-weight: 600; }
-  .hero { text-align: center; padding: 32px 20px 12px; }
-  .hero h1 { font-size: 2rem; font-weight: 700; background: linear-gradient(90deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .hero p { color: var(--muted); margin-top: 6px; }
-
-  .main { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
-  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } nav { display: none; } }
-
-  .panel { background: rgba(21,30,46,0.85); border: 1px solid var(--border); border-radius: 18px; padding: 18px; backdrop-filter: blur(8px); }
-  .tutor-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f472b6, #fb7185); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
-  .tutor-header h3 { font-size: 1rem; }
-  .tutor-header small { color: var(--muted); font-size: 0.75rem; }
-
-  #chat { height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; margin-bottom: 14px; }
-  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.92rem; line-height: 1.4; }
-  .msg.user { align-self: flex-end; background: var(--accent); color: white; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: var(--text); min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: rgba(15,23,42,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .logo { font-weight: 700; font-size: 1.15rem; } .logo span { color: var(--accent2); }
+  .xp-badge { background: var(--orange); color: #111; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+  .hero { text-align: center; padding: 28px 16px 10px; }
+  .hero h1 { font-size: 1.9rem; background: linear-gradient(90deg,#fff,#a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; max-width: 1150px; margin: 0 auto; padding: 10px 16px 40px; }
+  @media (max-width: 860px) { .main { grid-template-columns: 1fr; } }
+  .panel { background: rgba(21,30,46,0.9); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  .tutor-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#f472b6,#fb7185); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+  #chat { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .msg { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 0.9rem; }
+  .msg.user { align-self: flex-end; background: var(--accent); }
   .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
-  .msg .correction { margin-top: 6px; font-size: 0.8rem; color: #6ee7b7; border-left: 3px solid var(--green); padding-left: 8px; }
-
-  .input-row { display: flex; gap: 8px; align-items: center; }
-  #input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid var(--border); background: #0f172a; color: white; font-size: 0.95rem; }
-  #input:focus { outline: none; border-color: var(--accent); }
-  .mic {
-    width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: none; color: white; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-  .mic.listening { background: linear-gradient(135deg, #ef4444, #f97316); animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { transform: scale(1.08); } }
-
-  .bottom-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.8rem; }
+  .msg .correction { margin-top: 5px; font-size: 0.78rem; color: #6ee7b7; border-left: 3px solid var(--green); padding-left: 7px; }
+  .input-row { display: flex; gap: 8px; }
+  #input { flex: 1; padding: 11px 15px; border-radius: 22px; border: 1px solid var(--border); background: #0f172a; color: white; }
+  .mic { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,var(--accent),var(--accent2)); border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+  .mic.listening { background: linear-gradient(135deg,#ef4444,#f97316); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.07); } }
+  .bottom-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.78rem; }
   .score { color: var(--green); font-weight: 600; }
-  .modes button { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; border-radius: 12px; margin-left: 6px; font-size: 0.75rem; cursor: pointer; }
+  .modes button { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 10px; margin-left: 5px; font-size: 0.72rem; cursor: pointer; }
   .modes button.active { border-color: var(--accent); color: white; }
-
-  .side-card { background: rgba(28,39,56,0.7); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-  .side-card h4 { font-size: 0.95rem; margin-bottom: 8px; }
-  .vocab { display: flex; flex-wrap: wrap; gap: 8px; }
-  .vocab span { background: #0f172a; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; border: 1px solid var(--border); cursor: pointer; }
-  .progress-bar { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-  .progress-bar div { height: 100%; background: linear-gradient(90deg, #06b6d4, #f59e0b); width: 40%; }
-  .topics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .topic { background: #0f172a; border-radius: 10px; padding: 12px 8px; text-align: center; font-size: 0.8rem; cursor: pointer; border: 1px solid var(--border); }
-  .topic:hover { border-color: var(--accent); }
-  #voiceStatus { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: center; }
+  .side-card { background: rgba(28,39,56,0.75); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+  .side-card h4 { font-size: 0.92rem; margin-bottom: 6px; }
+  .progress-bar { height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .progress-bar div { height: 100%; background: linear-gradient(90deg,#06b6d4,#f59e0b); }
+  .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lesson { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.78rem; cursor: pointer; }
+  .lesson:hover, .lesson.active { border-color: var(--accent); background: rgba(59,130,246,0.15); }
+  .exercise { margin-top: 10px; padding: 10px; background: #0f172a; border-radius: 10px; display: none; }
+  .exercise button { margin: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: white; cursor: pointer; }
+  .exercise button.correct { background: var(--green); border-color: var(--green); }
+  .exercise button.wrong { background: #ef4444; }
+  #voiceStatus { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 4px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">💬 <span>TalkLingo</span> AI</div>
-  <nav>
-    <a href="#">Aprender</a>
-    <a href="#">Práctica</a>
-    <a href="#">Progreso</a>
-  </nav>
-  <button class="cta">Empezar</button>
+  <div class="logo">💬 <span>TalkLingo</span></div>
+  <div class="xp-badge" id="xpBadge">0 XP</div>
 </header>
 
 <div class="hero">
-  <h1>Habla inglés con tu ordenador</h1>
-  <p>Temas cotidianos · Voz natural · Te escucha y corrige</p>
+  <h1>Aprende inglés hablando</h1>
+  <p>Lecciones diarias · XP · Voz · Corrección en tiempo real</p>
 </div>
 
 <div class="main">
@@ -101,58 +67,46 @@
     <div class="tutor-header">
       <div class="avatar">👩</div>
       <div>
-        <h3>Ava - Tu Tutora de Inglés</h3>
-        <small>Te escucha, habla y corrige en tiempo real</small>
+        <h3>Ava</h3>
+        <small>Tu tutora personal</small>
       </div>
     </div>
-
     <div id="chat"></div>
-
     <div class="input-row">
-      <input id="input" type="text" placeholder="Escribe o pulsa el micrófono...">
-      <button class="mic" id="micBtn" title="Habla ahora">🎤</button>
+      <input id="input" placeholder="Escribe o habla...">
+      <button class="mic" id="micBtn">🎤</button>
     </div>
-    <div id="voiceStatus">Pulsa el micrófono para hablar</div>
-
+    <div id="voiceStatus">Pulsa 🎤 para hablar</div>
     <div class="bottom-actions">
-      <div class="score" id="score">Listo</div>
+      <div class="score" id="score">Precisión: --</div>
       <div class="modes">
         <button id="voiceToggle" class="active">Voz ON</button>
-        <button>Texto</button>
       </div>
+    </div>
+    <div class="exercise" id="exerciseBox">
+      <div id="exerciseQuestion"></div>
+      <div id="exerciseOptions"></div>
     </div>
   </div>
 
   <div>
     <div class="side-card">
-      <h4>☕ Reto Diario</h4>
-      <div>Habla sobre tu comida favorita o un viaje reciente</div>
-    </div>
-
-    <div class="side-card">
-      <h4>Vocabulario de hoy</h4>
-      <div class="vocab" id="vocab"></div>
-    </div>
-
-    <div class="side-card">
-      <h4>Tu Progreso <span style="float:right;font-size:0.75rem;color:#f59e0b">🔥 <span id="streak">1</span> días</span></h4>
-      <div class="progress-bar"><div id="progressFill"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted)">
-        <span>Práctica diaria</span>
-        <span id="stats">0 mensajes</span>
+      <h4>🔥 Racha <span id="streak" style="float:right">1 día</span></h4>
+      <div class="progress-bar"><div id="progressFill" style="width:20%"></div></div>
+      <div style="font-size:0.75rem;color:var(--muted);display:flex;justify-content:space-between">
+        <span>Nivel <span id="level">1</span></span>
+        <span id="stats">0 msgs</span>
       </div>
     </div>
 
     <div class="side-card">
-      <h4>Temas cotidianos</h4>
-      <div class="topics">
-        <div class="topic" onclick="quick('Let\'s talk about music. What kind of music do you like?')">🎵 Música</div>
-        <div class="topic" onclick="quick('Tell me about a place you have visited or want to visit.')">✈️ Viajes y lugares</div>
-        <div class="topic" onclick="quick('What is your favorite food? Describe it.')">🍕 Comida</div>
-        <div class="topic" onclick="quick('What do you usually do on weekends?')">🏡 Rutina diaria</div>
-        <div class="topic" onclick="quick('Do you have any hobbies? Tell me about them.')">🎨 Hobbies</div>
-        <div class="topic" onclick="quick('Describe your favorite movie or series.')">🎬 Películas</div>
-      </div>
+      <h4>Lecciones de hoy</h4>
+      <div class="lessons" id="lessons"></div>
+    </div>
+
+    <div class="side-card">
+      <h4>Vocabulario</h4>
+      <div id="vocab" style="display:flex;flex-wrap:wrap;gap:6px;font-size:0.78rem"></div>
     </div>
   </div>
 </div>
@@ -164,42 +118,61 @@ const micBtn = document.getElementById('micBtn');
 const voiceStatus = document.getElementById('voiceStatus');
 const statsEl = document.getElementById('stats');
 const scoreEl = document.getElementById('score');
-const vocabEl = document.getElementById('vocab');
+const xpBadge = document.getElementById('xpBadge');
+const levelEl = document.getElementById('level');
 const progressFill = document.getElementById('progressFill');
+const streakEl = document.getElementById('streak');
+const lessonsEl = document.getElementById('lessons');
+const vocabEl = document.getElementById('vocab');
+const exerciseBox = document.getElementById('exerciseBox');
+const exerciseQuestion = document.getElementById('exerciseQuestion');
+const exerciseOptions = document.getElementById('exerciseOptions');
 const voiceToggle = document.getElementById('voiceToggle');
 
-let memory = JSON.parse(localStorage.getItem('englishTutorV2')) || {
-  messages: 0,
-  corrections: 0,
-  words: ['music', 'travel', 'food', 'place', 'hobby'],
-  streak: 1
+let memory = JSON.parse(localStorage.getItem('talklingo')) || {
+  xp: 0, level: 1, messages: 0, corrections: 0, streak: 1,
+  lastDate: new Date().toDateString(),
+  words: ['music','travel','food','place','hobby','weekend'],
+  completedLessons: []
 };
+
+const lessons = [
+  { id: 'music', title: '🎵 Música', prompt: "Let's talk about music. What kind of music do you like?" },
+  { id: 'food', title: '🍕 Comida', prompt: "What's your favorite food? Describe it to me." },
+  { id: 'travel', title: '✈️ Viajes', prompt: "Tell me about a place you have visited or want to visit." },
+  { id: 'daily', title: '🏡 Rutina', prompt: "What do you usually do on a normal day?" },
+  { id: 'hobbies', title: '🎨 Hobbies', prompt: "Do you have any hobbies? Tell me about them." },
+  { id: 'movies', title: '🎬 Películas', prompt: "What's your favorite movie or series and why?" }
+];
+
+const exercises = [
+  { q: "How do you say 'me gusta la música'?", options: ["I like music", "I am music", "Music like me"], correct: 0 },
+  { q: "Complete: I ___ to the beach last summer.", options: ["go", "went", "going"], correct: 1 },
+  { q: "What's the natural way? 'Yo quiero pizza'", options: ["I want pizza", "I am want pizza", "Pizza I want"], correct: 0 },
+  { q: "Choose the best: describing a place", options: ["It is beautiful", "It are beautiful", "Beautiful it is"], correct: 0 }
+];
 
 let voiceEnabled = true;
 let recognition = null;
 let isListening = false;
-let synth = window.speechSynthesis;
+const synth = window.speechSynthesis;
 let selectedVoice = null;
 
 function loadVoices() {
   const voices = synth.getVoices();
-  selectedVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Karen'))) 
-    || voices.find(v => v.lang.startsWith('en-US'))
-    || voices.find(v => v.lang.startsWith('en'))
-    || voices[0];
+  selectedVoice = voices.find(v => v.lang.startsWith('en') && /Natural|Google|Samantha|Karen|Premium/i.test(v.name))
+    || voices.find(v => v.lang.startsWith('en-US')) || voices[0];
 }
 if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
 loadVoices();
 
 function speak(text) {
-  if (!voiceEnabled || !text) return;
+  if (!voiceEnabled) return;
   synth.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  if (selectedVoice) utter.voice = selectedVoice;
-  utter.lang = 'en-US';
-  utter.rate = 0.95;
-  utter.pitch = 1.05;
-  synth.speak(utter);
+  const u = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,''));
+  if (selectedVoice) u.voice = selectedVoice;
+  u.lang = 'en-US'; u.rate = 0.96; u.pitch = 1.04;
+  synth.speak(u);
 }
 
 if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -207,47 +180,16 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
   recognition = new SR();
   recognition.lang = 'en-US';
   recognition.interimResults = true;
-  recognition.continuous = false;
-
-  recognition.onstart = () => {
-    isListening = true;
-    micBtn.classList.add('listening');
-    voiceStatus.textContent = 'Escuchando... habla ahora';
+  recognition.onstart = () => { isListening = true; micBtn.classList.add('listening'); voiceStatus.textContent = 'Escuchando...'; };
+  recognition.onend = () => { isListening = false; micBtn.classList.remove('listening'); voiceStatus.textContent = 'Pulsa 🎤 para hablar'; };
+  recognition.onresult = e => {
+    let t = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+    input.value = t;
+    if (e.results[e.results.length-1].isFinal) processMessage(t);
   };
-  recognition.onend = () => {
-    isListening = false;
-    micBtn.classList.remove('listening');
-    voiceStatus.textContent = 'Pulsa el micrófono para hablar';
-  };
-  recognition.onresult = (e) => {
-    let transcript = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      transcript += e.results[i][0].transcript;
-    }
-    input.value = transcript;
-    if (e.results[e.results.length - 1].isFinal) {
-      processMessage(transcript);
-    }
-  };
-  recognition.onerror = () => {
-    voiceStatus.textContent = 'No se pudo escuchar. Intenta de nuevo.';
-    isListening = false;
-    micBtn.classList.remove('listening');
-  };
-} else {
-  voiceStatus.textContent = 'Tu navegador no soporta reconocimiento de voz (usa Chrome)';
-  micBtn.disabled = true;
 }
-
-micBtn.onclick = () => {
-  if (!recognition) return;
-  if (isListening) {
-    recognition.stop();
-  } else {
-    recognition.start();
-  }
-};
-
+micBtn.onclick = () => recognition && (isListening ? recognition.stop() : recognition.start());
 voiceToggle.onclick = () => {
   voiceEnabled = !voiceEnabled;
   voiceToggle.textContent = voiceEnabled ? 'Voz ON' : 'Voz OFF';
@@ -255,56 +197,58 @@ voiceToggle.onclick = () => {
   if (!voiceEnabled) synth.cancel();
 };
 
-const commonMistakes = [
-  { wrong: /\b(yo|i)\s+(soy|am)\s+/gi, tip: "Start with 'I am...' " },
-  { wrong: /\b(quiero)\s+/gi, tip: "Use 'I want' or 'I\'d like'." },
-  { wrong: /\b(puedo)\s+/gi, tip: "'I can' or 'Can I...?'" },
-  { wrong: /\b(tengo)\s+/gi, tip: "Use 'I have'." },
-  { wrong: /\b(es)\s+muy/gi, tip: "Try 'is very' or 'it\'s really'." },
-  { wrong: /\b(me gusta)\s+/gi, tip: "Say 'I like' or 'I love'." }
-];
+function addXP(amount) {
+  memory.xp += amount;
+  const newLevel = Math.floor(memory.xp / 100) + 1;
+  if (newLevel > memory.level) {
+    memory.level = newLevel;
+    addMessage(`🎉 ¡Subiste al nivel ${memory.level}!`, false);
+  }
+  updateUI();
+}
 
 function updateUI() {
-  statsEl.textContent = memory.messages + ' mensajes';
-  const score = Math.max(65, 100 - memory.corrections * 3);
-  scoreEl.textContent = score + '% precisión';
-  progressFill.style.width = Math.min(100, memory.messages * 4) + '%';
-  vocabEl.innerHTML = memory.words.slice(-8).map(w => `<span onclick="speak('${w}')">${w} 🔊</span>`).join('');
+  xpBadge.textContent = memory.xp + ' XP';
+  levelEl.textContent = memory.level;
+  statsEl.textContent = memory.messages + ' msgs';
+  streakEl.textContent = memory.streak + ' días';
+  const score = Math.max(60, 100 - memory.corrections * 2);
+  scoreEl.textContent = 'Precisión: ' + score + '%';
+  progressFill.style.width = Math.min(100, (memory.xp % 100)) + '%';
+  vocabEl.innerHTML = memory.words.slice(-8).map(w => `<span style="background:#0f172a;padding:4px 10px;border-radius:12px;border:1px solid var(--border);cursor:pointer" onclick="speak('${w}')">${w}</span>`).join('');
+  localStorage.setItem('talklingo', JSON.stringify(memory));
 }
 
 function addMessage(text, isUser, correction = null) {
-  const div = document.createElement('div');
-  div.className = 'msg ' + (isUser ? 'user' : 'bot');
-  div.innerHTML = text;
-  if (correction) div.innerHTML += `<div class="correction">💡 ${correction}</div>`;
-  chat.appendChild(div);
+  const d = document.createElement('div');
+  d.className = 'msg ' + (isUser ? 'user' : 'bot');
+  d.innerHTML = text;
+  if (correction) d.innerHTML += `<div class="correction">💡 ${correction}</div>`;
+  chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
-  if (!isUser) speak(text.replace(/<[^>]*>/g, ''));
+  if (!isUser) speak(text);
 }
 
 function analyze(text) {
-  for (const m of commonMistakes) {
-    if (m.wrong.test(text)) {
-      memory.corrections++;
-      return m.tip;
-    }
-  }
-  if (/\b(hola|gracias|por favor|cómo estás|me gusta)\b/i.test(text)) {
-    memory.corrections++;
-    return "Try saying it in English.";
-  }
+  const patterns = [
+    { r: /\b(yo|i)\s+(soy|am)\s+/gi, tip: "Start with 'I am...'" },
+    { r: /\b(quiero|me gusta)\s+/gi, tip: "Use 'I want' or 'I like'" },
+    { r: /\b(tengo)\s+/gi, tip: "Use 'I have'" },
+    { r: /\b(es)\s+muy/gi, tip: "Try 'is very' or 'it's really'" }
+  ];
+  for (const p of patterns) if (p.r.test(text)) { memory.corrections++; return p.tip; }
+  if (/\b(hola|gracias|por favor)\b/i.test(text)) { memory.corrections++; return "Try saying it in English."; }
   return null;
 }
 
 function getReply(text) {
   const l = text.toLowerCase();
-  if (l.includes('music') || l.includes('song') || l.includes('música')) return "Music is great! What kind of music do you listen to? Do you have a favorite artist?";
-  if (l.includes('travel') || l.includes('trip') || l.includes('place') || l.includes('viaje') || l.includes('lugar')) return "I love talking about places! Where have you been or where would you like to go?";
-  if (l.includes('food') || l.includes('eat') || l.includes('comida') || l.includes('pizza') || l.includes('restaurant')) return "Yummy topic! What's your favorite food? Can you describe it?";
-  if (l.includes('hobby') || l.includes('weekend') || l.includes('free time')) return "That sounds fun. How often do you do that?";
-  if (l.includes('movie') || l.includes('film') || l.includes('series')) return "Nice! Tell me more about it. Why do you like it?";
-  if (l.includes('hello') || l.includes('hi') || l.includes('hola')) return "Hello! Nice to meet you. What would you like to talk about today? Music, food, travel...?";
-  return "Interesting! Can you tell me a bit more?";
+  if (l.includes('music') || l.includes('song')) return "Great! What kind of music do you like the most?";
+  if (l.includes('food') || l.includes('eat') || l.includes('pizza')) return "Sounds delicious! Can you describe it?";
+  if (l.includes('travel') || l.includes('place') || l.includes('visit')) return "Awesome! What did you like most about that place?";
+  if (l.includes('hobby') || l.includes('weekend')) return "Nice! How often do you do that?";
+  if (l.includes('hello') || l.includes('hi')) return "Hello! Ready for today's practice? Pick a lesson or just start talking.";
+  return "Interesting! Tell me more.";
 }
 
 function processMessage(text) {
@@ -313,36 +257,71 @@ function processMessage(text) {
   input.value = '';
   addMessage(text, true);
   memory.messages++;
-
+  addXP(5);
   const tip = analyze(text);
   const words = text.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
-  words.forEach(w => {
-    if (!memory.words.includes(w) && !['that','this','with','have','what','your','from','about','like'].includes(w)) {
-      memory.words.push(w);
-    }
-  });
-  if (memory.words.length > 15) memory.words = memory.words.slice(-15);
-
+  words.forEach(w => { if (!memory.words.includes(w)) memory.words.push(w); });
+  if (memory.words.length > 20) memory.words = memory.words.slice(-20);
   setTimeout(() => {
     let reply = getReply(text);
     if (tip) reply += " " + tip;
     addMessage(reply, false, tip);
-    localStorage.setItem('englishTutorV2', JSON.stringify(memory));
     updateUI();
-  }, 400);
+    if (Math.random() < 0.35) showExercise();
+  }, 350);
+}
+
+function showExercise() {
+  const ex = exercises[Math.floor(Math.random() * exercises.length)];
+  exerciseQuestion.textContent = ex.q;
+  exerciseOptions.innerHTML = '';
+  ex.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === ex.correct) {
+        b.classList.add('correct');
+        addXP(15);
+        addMessage("Correct! +" + 15 + " XP", false);
+      } else {
+        b.classList.add('wrong');
+        addMessage("Not quite. The answer is: " + ex.options[ex.correct], false);
+      }
+      setTimeout(() => exerciseBox.style.display = 'none', 1200);
+    };
+    exerciseOptions.appendChild(b);
+  });
+  exerciseBox.style.display = 'block';
+}
+
+function startLesson(lesson) {
+  addMessage(lesson.prompt, false);
+  if (!memory.completedLessons.includes(lesson.id)) {
+    memory.completedLessons.push(lesson.id);
+    addXP(10);
+  }
+  updateUI();
+  renderLessons();
+}
+
+function renderLessons() {
+  lessonsEl.innerHTML = lessons.map(l => 
+    `<div class="lesson ${memory.completedLessons.includes(l.id)?'active':''}" onclick='startLesson(${JSON.stringify(l)})'>${l.title}</div>`
+  ).join('');
 }
 
 input.onkeypress = e => { if (e.key === 'Enter') processMessage(); };
 
-function quick(text) {
-  processMessage(text);
+const today = new Date().toDateString();
+if (memory.lastDate !== today) {
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  memory.streak = memory.lastDate === yesterday ? memory.streak + 1 : 1;
+  memory.lastDate = today;
 }
 
 updateUI();
-setTimeout(() => {
-  const welcome = "Hello! I'm Ava. You can talk to me about music, travel, food, places or anything everyday. Press the microphone and start speaking!";
-  addMessage(welcome, false);
-}, 300);
+renderLessons();
+setTimeout(() => addMessage("Hello! I'm Ava. Complete lessons, earn XP and practice speaking. Pick a topic or just start talking!", false), 200);
 </script>
 </body>
 </html>
